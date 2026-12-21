@@ -108,7 +108,7 @@ For those running Behat within Docker, integrating a Wiremock container is strai
 
 ### Managing Wiremock State
 
-- **Given clean wiremock**: Resets Wiremock to its initial state.
+- **Given clean wiremock**: Resets Wiremock to its initial state and forgets the stubs added so far, so a later `all stubs should be matched` (or `allStubsMatchedAfterEachScenario`) checks only the stubs added after the clean. Run `all stubs should be matched` before cleaning mid-scenario to keep the earlier stubs checked.
 
   **Example**:
     ```gherkin
