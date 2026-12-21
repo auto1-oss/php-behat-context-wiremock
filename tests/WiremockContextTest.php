@@ -181,6 +181,30 @@ class WiremockContextTest extends TestCase
         $this->wiremockContext->allStubsMatchedStep();
     }
 
+    public function testCleanWiremockStepForgetsRegisteredStubs(): void
+    {
+        $addStubResponse = $this->createMock(ResponseInterface::class);
+        $addStubResponse->method('toArray')->willReturn(['id' => 'dummy-stub-id']);
+        $emptyResponse = $this->createMock(ResponseInterface::class);
+        $emptyResponse->method('toArray')->willReturn([]);
+        $matchedStubsResponse = $this->createMock(ResponseInterface::class);
+        $matchedStubsResponse->expects($this->once())->method('toArray')->willReturn(['requests' => []]);
+        $this->httpClient->method('request')->willReturnCallback(
+            function ($method, $url) use ($addStubResponse, $emptyResponse, $matchedStubsResponse) {
+                return match ($method) {
+                    'POST' => $addStubResponse,
+                    'DELETE' => $emptyResponse,
+                    'GET' => $matchedStubsResponse,
+                };
+            }
+        );
+        $stubBody = '{"request": {"method": "GET", "url": "/test"}, "response": {"status": 200, "body": "Success"}}';
+        $this->wiremockContext->addStub($stubBody);
+        $this->wiremockContext->cleanWiremockStep();
+
+        $this->wiremockContext->allStubsMatchedStep();
+    }
+
     public function testAllStubsMatchedStepWithExactMatchCountStrategyFailed()
     {
         $addStubResponse = $this->createMock(ResponseInterface::class);

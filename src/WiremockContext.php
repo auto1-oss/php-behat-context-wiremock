@@ -251,6 +251,8 @@ class WiremockContext implements Context
             'DELETE',
             self::PATH_REQUESTS
         );
+
+        $this->stubs = [];
     }
 
     /**
